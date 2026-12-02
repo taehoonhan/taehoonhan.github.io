@@ -69,3 +69,14 @@ To check a deploy: `gh run list --workflow "Deploy site" --limit 3`, and for a f
 Text on the site should read like Leo wrote it: plain, natural sentences, concise, with a clear logical order.
 Avoid stacking semicolons, colons and dashes, and avoid ornate or promotional phrasing.
 Use "Taehoon (Leo) Han" as the display name and "Taehoon Han" in author lists.
+
+
+## Privacy rules (the repo and its full history are public)
+
+- Never commit personal contact details beyond city, university email, and public profile links.
+  No phone number, street address, date of birth, or personal email.
+- Never commit research data, raw or processed microscopy images, or figures that have not
+  already been shown publicly (posters, talks, papers). If unsure, ask Leo before adding any figure.
+- Strip metadata from photos before committing (EXIF data can include GPS location and device info).
+- Before every commit, list the new and changed files and flag anything that looks private.
+- Personal notes and drafts go in `_private/`, which is gitignored. Never move files out of it without asking.
