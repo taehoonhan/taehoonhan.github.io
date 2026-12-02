@@ -19,3 +19,9 @@ vendor
 # Python bytecode from bin/ helper scripts
 __pycache__/
 *.pyc
+
+# Claude
+CLAUDE.local.md
+private/
+.claude/settings.local.json
+*.local.*
