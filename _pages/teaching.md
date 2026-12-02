@@ -2,14 +2,14 @@
 layout: page
 permalink: /teaching/
 title: teaching
-description: Course materials, schedules, and resources for classes taught.
+description:
 nav: true
-nav_order: 6
-calendar: true
+nav_order: 3
 ---
 
-This page displays a collection of courses with detailed schedules, materials, and resources. You can organize your courses by years, terms, or topics.
+### Course Assistant, User Interfaces and Mobile Applications (EN.601.290)
 
-{% include calendar.liquid calendar_id='test@gmail.com' timezone='Asia/Shanghai' %}
+Johns Hopkins University, Spring 2025 & Spring 2026
 
-{% include courses.liquid %}
+- Mentored 20+ students across five teams building Android applications end to end, from Figma prototype to Firebase-backed minimum viable product
+- Delivered lectures on Figma, Android Studio, and Firebase
