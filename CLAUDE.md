@@ -25,12 +25,12 @@ this file wins. In particular, ignore everything they say about a `/al-folio` ba
 
 A clean, minimal academic site. Four pages in the navigation bar:
 
-| Page         | Source file                | Notes                                                    |
-| ------------ | -------------------------- | -------------------------------------------------------- |
-| about (home) | `_pages/about.md`          | Short bio, photo, research interests, selected papers    |
-| publications | `_pages/publications.md`   | Generated from `_bibliography/papers.bib`                |
-| projects     | `_pages/projects.md`       | One file per project in `_projects/`                     |
-| CV           | `_pages/cv.md`             | Generated from `_data/cv.yml` (rendercv format)          |
+| Page         | Source file              | Notes                                                 |
+| ------------ | ------------------------ | ----------------------------------------------------- |
+| about (home) | `_pages/about.md`        | Short bio, photo, research interests, selected papers |
+| publications | `_pages/publications.md` | Generated from `_bibliography/papers.bib`             |
+| projects     | `_pages/projects.md`     | One file per project in `_projects/`                  |
+| CV           | `_pages/cv.md`           | Generated from `_data/cv.yml` (rendercv format)       |
 
 Other pages (blog, repositories, people, submenus, teaching, bookshelf) stay out of the nav (`nav: false`)
 unless Leo asks for them back. The news section on the homepage is optional.
