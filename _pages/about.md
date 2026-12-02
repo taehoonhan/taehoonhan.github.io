@@ -23,6 +23,8 @@ I'm an M.S.E. student in Applied Mathematics and Statistics at Johns Hopkins Uni
 
 I'm broadly interested in inverse problems in imaging, where the goal is to recover what actually produced an observation. Working with real tissue data has taught me that the hard part often comes after the model is written down, such as estimating noise and checking results when there is no ground truth, or tracing the small artifacts that make an estimate unreliable. I hope to bring these questions to imaging problems well beyond microscopy.
 
+I was born and raised in Korea and came to the United States for high school. Outside of research, I play golf, tennis, and guitar.
+
 <a href="{{ '/assets/pdf/Taehoon_Han_CV_Public.pdf' | relative_url }}" target="_blank" rel="noopener"><i class="fa-solid fa-file-pdf"></i> Download CV</a>
 
 ## Education
