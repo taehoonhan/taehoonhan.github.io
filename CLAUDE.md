@@ -70,7 +70,6 @@ Text on the site should read like Leo wrote it: plain, natural sentences, concis
 Avoid stacking semicolons, colons and dashes, and avoid ornate or promotional phrasing.
 Use "Taehoon (Leo) Han" as the display name and "Taehoon Han" in author lists.
 
-
 ## Privacy rules (the repo and its full history are public)
 
 - Never commit personal contact details beyond city, university email, and public profile links.
