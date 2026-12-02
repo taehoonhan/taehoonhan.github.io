@@ -1,48 +1,71 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+This repo is **Taehoon (Leo) Han's personal academic website**, served at https://taehoonhan.github.io.
+It was created from the al-folio template (v1.x), but it is **not** the al-folio repository itself.
 
-@AGENTS.md
+`AGENTS.md`, `docs/ARCHITECTURE.md` and `docs/BOUNDARIES.md` were written for the people who maintain
+the template. Read them for background on how the theme works, but where they conflict with this file,
+this file wins. In particular, ignore everything they say about a `/al-folio` baseurl.
 
-`AGENTS.md` (imported above) is the **authoritative** agent entry point: change routing, the stop sign for gem-owned paths, the three silent failure modes, and the validated command set. Keep it short and ecosystem-neutral. Cross-repo architecture — the wrapper/tag/gem delegation table, feature gating, the v1 config contract, local overrides — lives in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md); area-to-gem ownership lives in [`docs/BOUNDARIES.md`](docs/BOUNDARIES.md).
+## Hard rules
 
-**Read those three before editing anything.** Everything below is Claude-specific or longer-form operational detail that does not belong in the short entry point. Do not restate facts from those files here — link to them.
+- `baseurl` in `_config.yml` must stay **empty**. This is a user site served from the domain root.
+  Setting it to `/al-folio` breaks every link and stylesheet on the live site.
+  For local builds use `bundle exec jekyll build` or `bundle exec jekyll serve` as is (the config is already correct).
+- `url` in `_config.yml` stays `https://taehoonhan.github.io` unless Leo moves to a custom domain.
+- Never invent content about Leo: no made-up dates, awards, papers, numbers or affiliations.
+  If something is missing, leave a clearly marked TODO and ask.
+- Plugins are listed in two places, the `Gemfile` and `plugins:` in `_config.yml`. They must agree.
+  A plugin in only one of them silently does nothing.
+- Prefer editing content and config over overriding theme files. Layouts, includes and styles live in gems.
+  Only create `_layouts/`, `_includes/` or `_sass/` overrides if Leo asks for a design change that config cannot do,
+  and say so before doing it.
 
-## Daily dev loop
+## Site goal
 
-```bash
-bundle install                                # ruby gems
-bundle exec jekyll serve                      # dev server → http://localhost:4000/al-folio/  (NOTE baseurl)
-bundle exec jekyll build --baseurl /al-folio  # production-style build to _site/
-bash test/integration_distill.sh              # run ONE integration test (any of the seven in test/)
-npm run test:visual:update                    # refresh playwright snapshots after intentional UI change
-bundle exec al-folio upgrade apply --safe     # deterministic codemods (font-weight-* → font-*, remote→local URLs)
-bundle exec al-folio upgrade overrides diff <path>    # then `overrides accept <path>` to acknowledge an override
-```
+A clean, minimal academic site. Four pages in the navigation bar:
 
-## Optional toolchains
+| Page         | Source file                | Notes                                                    |
+| ------------ | -------------------------- | -------------------------------------------------------- |
+| about (home) | `_pages/about.md`          | Short bio, photo, research interests, selected papers    |
+| publications | `_pages/publications.md`   | Generated from `_bibliography/papers.bib`                |
+| projects     | `_pages/projects.md`       | One file per project in `_projects/`                     |
+| CV           | `_pages/cv.md`             | Generated from `_data/cv.yml` (rendercv format)          |
 
-- **Jupyter posts.** `bin/setup-python-deps` installs _only_ `jupyter` and `nbconvert` (via `pip --user --break-system-packages`) for `jekyll-jupyter-notebook`. It does **not** read `requirements.txt`. Missing `jupyter-nbconvert` is warn-and-continue; notebook rendering is skipped.
-- **Everything else Python.** [`requirements.txt`](requirements.txt) is the fuller list and must be installed separately (`python3 -m pip install -r requirements.txt`): `rendercv[full]` for CV rendering, `scholarly` for `bin/update_scholar_citations.py`, plus `nbconvert` and `pyyaml`.
-- **Responsive images.** `imagemagick.enabled: true` needs ImageMagick `convert` on `PATH`.
-- **Manual deploy.** `bin/deploy` is the manual `gh-pages` build + purgecss + force-push path; CI normally deploys. `purgecss` is not a devDependency — install it with `npm install -g purgecss`.
+Other pages (blog, repositories, people, submenus, teaching, bookshelf) stay out of the nav (`nav: false`)
+unless Leo asks for them back. The news section on the homepage is optional.
 
-## Docker serving model (v1-specific)
+## Where content lives
 
-`docker compose up -d` bind-mounts the repo to `/srv/jekyll` and runs `bin/entry_point.sh`, which serves with `--force_polling --destination /tmp/_site`. The build output deliberately goes to **container-local `/tmp/_site`, not the bind-mounted `_site`** — writing `_site` back across the host bind mount caused write deadlocks. The container also `inotifywait`s `_config.yml` and restarts Jekyll on change (config edits aren't hot-reloaded by `--watch`). Verify with the `/al-folio` baseurl: `curl -fsS http://127.0.0.1:8080/al-folio/`. `docker-compose-slim.yml` pulls a prebuilt `:slim` image instead of building locally.
+- Bio and homepage settings: `_pages/about.md` (front matter controls photo, selected papers, socials, news)
+- List of accomplishments: `_data/cv.yml` (education, research, experience, teaching, awards)
+- Papers: `_bibliography/papers.bib`. Useful extra fields: `selected={true}` (show on homepage),
+  `pdf={file.pdf}` (file in `assets/pdf/`), `abbr={...}` (venue badge), `preview={img.png}` (thumbnail in `assets/img/publication_preview/`)
+- Projects: `_projects/*.md`, ordered by `importance` (1 first)
+- Social links: `_data/socials.yml`
+- Site name, description, keywords: top of `_config.yml`
 
-## CI gates and the style contract
+## Files (images, PDFs)
 
-`npm run lint:style-contract` (`test/style_contract.js`) is the automated enforcement of the thin-starter boundary and will fail CI if you cross it. Beyond the forbidden paths listed in `AGENTS.md`, it also asserts that `_config.yml` keeps `theme: al_folio_core` and the required plugins, that the `third_party_libraries` SRI pins are present, and that the `al_math` Gemfile pin stays on a released version rather than a git branch.
+- Images go in `assets/img/`, PDFs in `assets/pdf/`. Jekyll copies `assets/` into the built site as is,
+  so `assets/pdf/cv.pdf` is served at `https://taehoonhan.github.io/assets/pdf/cv.pdf`.
+- Reference them with root-relative paths through Liquid, for example `{{ '/assets/pdf/cv.pdf' | relative_url }}`,
+  or with `{% include figure.liquid path="assets/img/name.jpg" class="img-fluid rounded" %}` for images.
+- Keep files web-sized: photos under about 1 MB (roughly 1600 px on the long side), PDFs as small as practical.
+  The whole published site must stay under 1 GB. Never commit raw microscopy data or large datasets.
+- Use lowercase file names without spaces (`spectral-unmixing-overview.png`).
 
-Other gates:
+## Deploy
 
-- `unit-tests.yml` — style contract plus all seven `test/integration_*.sh` scripts (`comments`, `plugin_toggles`, `distill`, `bootstrap_compat`, `upgrade_cli`, `css_minify`, `new_plugins`).
-- `visual-regression.yml` — Playwright on chromium + webkit, diffing the candidate build against a `v0.16.3` baseline worktree served on `:4100` via `BASELINE_URL`.
-- `upgrade-check.yml` — `bundle exec al-folio upgrade audit`.
-- `prettier.yml` — Prettier with `@shopify/prettier-plugin-liquid` and `printWidth: 150`. Run `npm run lint:prettier` before pushing; `npx prettier . --write` fixes.
-- `update-tocs.yml` — regenerates `<!--ts-->…<!--te-->` blocks in changed root and `docs/` Markdown files. If you add or rename a heading, expect a follow-up auto-commit on `main`.
+Pushing to `main` triggers the **Deploy site** GitHub Actions workflow (`.github/workflows/deploy.yml`).
+It builds the site and pushes the result to the `gh-pages` branch, which GitHub Pages serves.
+Other workflows that came with the template (Lighthouse Badger, Prettier, CodeQL, visual regression, etc.)
+are template-maintenance tools. Their failures do not block the site. Only Deploy site matters.
 
-## Gem version pins
+To check a deploy: `gh run list --workflow "Deploy site" --limit 3`, and for a failure `gh run view <id> --log-failed`.
 
-`Gemfile` pins every `al-*` gem to an exact released version in `group :al_folio_plugins`, and `_config.yml` lists the same gems under `plugins:`. Read the current pins from the `Gemfile` rather than trusting any version quoted in prose — including here. To test a gem fix against this site, repoint the `Gemfile` at a sibling checkout (`path:`, `git:`, or `branch:`) and `bundle install`; see [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md#working-on-a-gem-alongside-the-starter). Revert the pin before committing.
+## Writing style for site content
+
+Text on the site should read like Leo wrote it: plain, natural sentences, concise, with a clear logical order.
+Avoid stacking semicolons, colons and dashes, and avoid ornate or promotional phrasing.
+Use "Taehoon (Leo) Han" as the display name and "Taehoon Han" in author lists.
